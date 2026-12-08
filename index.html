@@ -1,1 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALD Lighting – AI Chatbot POC</title>
+<style>
+:root{--p:#1f2a37;--a:#f2a900;--line:#e4e7ec;--muted:#667085;--text:#1c2430}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#fff}
+
+/* ---- faux site backdrop (only so the POC looks in-context) ---- */
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 5vw}
+.site-h{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.site-h .wrap{display:flex;align-items:center;justify-content:space-between;height:74px}
+.site-h img{height:42px}
+.site-h nav{display:flex;gap:28px;font-size:15px;font-weight:500;color:var(--p);align-items:center}
+.site-h nav b{background:var(--a);color:#1c2430;padding:9px 20px;border-radius:6px;font-weight:600}
+.hero{background:linear-gradient(115deg,#151d27 0%,#243142 60%,#2d3d52 100%);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:84px;padding-bottom:84px}
+.hero h1{margin:0 0 18px;font-size:clamp(30px,4.2vw,54px);line-height:1.1;letter-spacing:-.01em}
+.hero p{margin:0 0 30px;color:#cdd5df;font-size:18px;max-width:540px}
+.btn{display:inline-block;background:var(--a);color:#1c2430;padding:13px 28px;border-radius:6px;font-weight:600;text-decoration:none;margin-right:10px}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hero-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#fff}
+.hero-grid img:nth-child(2){transform:translateY(26px)}
+.hero-grid img:nth-child(4){transform:translateY(26px)}
+.stats{background:var(--a);color:#1c2430}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-top:26px;padding-bottom:26px}
+.stats b{display:block;font-size:30px;line-height:1.1}.stats span{font-size:14px}
+.sec{padding:84px 0}.sec.alt{background:#f5f7fa}
+.sec h2{margin:0 0 10px;font-size:clamp(26px,3vw,38px);line-height:1.15;color:var(--p)}
+.sec .lead{color:var(--muted);max-width:640px;margin:0 0 38px;font-size:17px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.sec-head a{font-weight:600;color:var(--p);text-decoration:none;border-bottom:2px solid var(--a);padding-bottom:2px;margin-bottom:38px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.pc:hover{box-shadow:0 10px 28px rgba(16,24,40,.12);transform:translateY(-3px)}
+.pc img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#fff}
+.pc div{padding:14px 16px 18px}.pc small{color:var(--muted);font-size:13px}.pc h3{margin:2px 0 0;font-size:18px;color:var(--p)}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.cc{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#1b2430}
+.cc img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85;transition:transform .4s}
+.cc:hover img{transform:scale(1.05)}
+.cc h3{position:absolute;left:0;right:0;bottom:0;margin:0;padding:34px 20px 16px;color:#fff;font-size:20px;background:linear-gradient(transparent,rgba(10,15,22,.85))}
+.about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.about p{color:#475467;margin:0 0 16px}
+.ticks{list-style:none;padding:0;margin:20px 0 28px;display:grid;gap:10px}
+.ticks li{padding-left:30px;position:relative;font-weight:500}
+.ticks li::before{content:"";position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;background:var(--a)}
+.ticks li::after{content:"";position:absolute;left:5px;top:10px;width:6px;height:3px;border-left:2px solid #1c2430;border-bottom:2px solid #1c2430;transform:rotate(-45deg)}
+.about img{width:100%;border-radius:16px;aspect-ratio:4/3;object-fit:cover}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.sc{background:#fff;border-radius:12px;padding:28px 24px;border-top:4px solid var(--a);box-shadow:0 1px 3px rgba(16,24,40,.08)}
+.sc h3{margin:0 0 10px;font-size:19px;color:var(--p)}.sc p{margin:0;color:#475467;font-size:15px}
+.jgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.jc{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.jc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.jc div{padding:14px 18px 18px}.jc h3{margin:0;font-size:17px;color:var(--p)}.jc small{color:var(--muted)}
+.cta{background:var(--p);color:#fff;text-align:center;padding:76px 0}
+.cta h2{color:#fff;margin:0 0 10px}.cta p{color:#cdd5df;margin:0 auto 26px;max-width:560px}
+.foot{background:#121922;color:#b8c1cc;padding:56px 0 30px;font-size:15px}
+.foot .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:36px}
+.foot h4{color:#fff;margin:0 0 12px}.foot p,.foot li{margin:0 0 7px;list-style:none}.foot ul{padding:0;margin:0}
+.foot img{height:40px;background:#fff;padding:4px 8px;border-radius:6px;margin-bottom:14px}
+.copy{border-top:1px solid #27313d;margin-top:36px;padding-top:18px;font-size:13px;text-align:center}
+.poc{position:fixed;left:16px;bottom:16px;background:#fff8e1;border:1px solid #f2d27a;color:#6b4e00;padding:8px 12px;border-radius:8px;font-size:12.5px;max-width:250px;z-index:5}
+@media(max-width:980px){.hero .wrap,.about .wrap{grid-template-columns:1fr}.hero-grid{display:none}.pgrid,.sgrid{grid-template-columns:repeat(2,1fr)}.cgrid,.jgrid{grid-template-columns:repeat(2,1fr)}.foot .wrap{grid-template-columns:1fr 1fr}.stats .wrap{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.site-h nav{display:none}.poc{display:none}.pgrid,.sgrid,.cgrid,.jgrid,.foot .wrap{grid-template-columns:1fr}.sec{padding:56px 0}}
+
+/* ---- chatbot ---- */
+#cb{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;align-items:flex-end;z-index:99990;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text)}
+#cb button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;margin:0}
+#cb :focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.fab{position:relative;width:60px;height:60px;border-radius:50%;background:var(--p);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:transform .2s}
+.fab:hover{transform:scale(1.07)}
+.fab svg{width:28px;height:28px;fill:var(--a)}
+.fab i{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:var(--a);border:2px solid #fff}
+.fab i::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--a);animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.5);opacity:0}}
+.hint{position:absolute;right:72px;bottom:10px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.14);padding:8px 12px;border-radius:10px;font-size:13.5px;white-space:nowrap;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.open .fab,.open .hint{display:none}
+.win{display:none;flex-direction:column;width:390px;max-width:calc(100vw - 24px);height:min(620px,calc(100vh - 40px));background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 16px 50px rgba(16,24,40,.32);border:1px solid var(--line)}
+.open .win{display:flex;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--p);color:#fff;border-bottom:3px solid var(--a)}
+.head img{height:34px;max-width:96px;object-fit:contain;background:#fff;border-radius:6px;padding:3px 6px}
+.ttl{flex:1;min-width:0}.ttl b{display:block;font-size:15px;line-height:1.2}
+.ttl span{font-size:12px;opacity:.85;display:flex;align-items:center;gap:6px}
+.ttl span::before{content:"";width:8px;height:8px;border-radius:50%;background:#32d583}
+.head button{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff}
+.head button:hover{background:rgba(255,255,255,.16)}
+.head svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.body{flex:1;overflow-y:auto;padding:14px;background:#f7f8fa;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.m{max-width:88%;padding:10px 13px;border-radius:14px;overflow-wrap:anywhere;animation:fade .25s}
+.bot{background:#fff;border:1px solid var(--line);border-top-left-radius:4px;align-self:flex-start}
+.usr{background:var(--p);color:#fff;border-top-right-radius:4px;align-self:flex-end}
+.m a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.m p{margin:0 0 .6em}.m p:last-child{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{padding:7px 12px;border:1.5px solid var(--p);border-radius:999px;font-size:13.5px;color:var(--p);background:#fff;text-align:left;transition:.15s}
+.chip:hover{background:var(--p);color:#fff}
+.cards{display:flex;flex-direction:column;gap:8px;align-self:stretch;animation:fade .3s}
+.card{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit}
+.card:hover{border-color:var(--a)}
+.card img{width:84px;height:84px;object-fit:cover;flex:none;background:#fff}
+.card div{padding:8px 10px 8px 0;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.card b{font-size:14px;line-height:1.25}.card small{color:var(--muted);font-size:12px}
+.card em{font-style:normal;font-size:13px;font-weight:600;color:var(--p);margin-top:4px}
+.contact{display:flex;flex-wrap:wrap;gap:7px}
+.contact a{padding:7px 12px;border-radius:8px;background:var(--a);color:#1c2430;font-weight:600;font-size:13.5px;text-decoration:none}
+.contact a.alt{background:#fff;border:1.5px solid var(--p);color:var(--p)}
+.typing{display:flex;gap:4px;padding:12px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:b 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}
+.form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:10px 14px;font:inherit;color:var(--text)}
+.form input:focus{outline:none;border-color:var(--p)}
+.send{width:42px;height:42px;border-radius:50%;background:var(--p);display:grid;place-items:center;flex:none}
+.send:disabled{opacity:.5}.send svg{width:18px;height:18px;fill:#fff}
+.note{font-size:11px;color:var(--muted);text-align:center;padding:0 10px 8px;background:#fff}
+@media(max-width:520px){#cb{right:12px;bottom:12px}.open{right:0!important;bottom:0!important}.open .win{width:100vw;max-width:100vw;height:100dvh;border-radius:0}.form input{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#cb *{animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="site-h"><div class="wrap">
+  <img src="https://www.aldlighting.com/wp-content/uploads/2026/03/logo-1.png" alt="ALD Lighting">
+  <nav><span>Products</span><span>Catalogues</span><span>Services</span><span>Projects</span><span>About</span><span>Blog</span><b>Contact</b></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Innovative LED Lighting Solutions for Architectural &amp; Commercial Spaces</h1>
+    <p>ALD Lighting design and manufacture premium architectural and commercial luminaires, controls and emergency solutions for specifiers, consultants and contractors across the UK.</p>
+    <a class="btn" href="#">Contact Us</a><a class="btn ghost" href="#">Browse Products</a>
+  </div>
+  <div class="hero-grid"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/1240_lustre-r-300x300.png" alt=""><img src="https://www.aldlighting.com/wp-content/uploads/2026/05/lexden-01-300x300.jpg" alt=""><img src="https://www.aldlighting.com/wp-content/uploads/2026/04/Hexx-300x300.jpg" alt=""><img src="https://www.aldlighting.com/wp-content/uploads/2026/05/Capri-165-300x300.jpg" alt=""></div>
+</div></section>
+
+<section class="stats"><div class="wrap">
+  <div><b>38+</b><span>years of experience</span></div>
+  <div><b>10</b><span>product categories</span></div>
+  <div><b>UK</b><span>designed &amp; built in Britain</span></div>
+  <div><b>1 to 1</b><span>single fitting to full custom range</span></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><div><h2>Popular products</h2><p class="lead">A selection of our most frequently specified luminaires for a wide range of commercial projects.</p></div><a href="#">View Product Library</a></div>
+  <div class="pgrid"><a class="pc" href="https://www.aldlighting.com/products/recessed/erith/" target="_blank" rel="noopener"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/1240_lustre-r-300x300.png" alt="LINA 60 R" loading="lazy"><div><small>Recessed</small><h3>LINA 60 R</h3></div></a><a class="pc" href="https://www.aldlighting.com/products/suspended/hexx/" target="_blank" rel="noopener"><img src="https://www.aldlighting.com/wp-content/uploads/2026/04/Hexx-300x300.jpg" alt="Hexx" loading="lazy"><div><small>Suspended</small><h3>Hexx</h3></div></a><a class="pc" href="https://www.aldlighting.com/products/exterior/lexden/" target="_blank" rel="noopener"><img src="https://www.aldlighting.com/wp-content/uploads/2026/05/lexden-01-300x300.jpg" alt="Lexden" loading="lazy"><div><small>Exterior</small><h3>Lexden</h3></div></a><a class="pc" href="https://www.aldlighting.com/products/lighting-columns-accessories/spt-1/" target="_blank" rel="noopener"><img src="https://www.aldlighting.com/wp-content/uploads/2026/04/2193_picture2-300x300.png" alt="SPT-1" loading="lazy"><div><small>Lighting Columns &amp; Accessories</small><h3>SPT-1</h3></div></a></div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <div class="sec-head"><div><h2>Product ranges</h2><p class="lead">Engineered LED luminaires and control systems, designed and specified for commercial projects.</p></div><a href="#">Browse All Products</a></div>
+  <div class="cgrid"><div class="cc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/product_range1.png" alt="Surface &amp; Wall" loading="lazy"><h3>Surface &amp; Wall</h3></div><div class="cc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/product_range2.png" alt="Controls &amp; Smart Systems" loading="lazy"><h3>Controls &amp; Smart Systems</h3></div><div class="cc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/product_range3.png" alt="Recessed" loading="lazy"><h3>Recessed</h3></div><div class="cc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/product_range4.png" alt="Exterior &amp; Urban" loading="lazy"><h3>Exterior &amp; Urban</h3></div><div class="cc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/product_range5.png" alt="Emergency Lighting" loading="lazy"><h3>Emergency Lighting</h3></div><div class="cc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/product_range6.png" alt="Bespoke Solutions" loading="lazy"><h3>Bespoke Solutions</h3></div></div>
+</div></section>
+
+<section class="sec about"><div class="wrap">
+  <div>
+    <h2>Specialist commercial lighting, designed and built in Britain</h2>
+    <p>ALD Lighting Solutions design and manufacture high-quality commercial LED lighting products and bespoke lighting systems for businesses across the UK.</p>
+    <p>With over 38 years of experience, we deliver expert solutions that combine performance, aesthetics and value.</p>
+    <ul class="ticks"><li>Bespoke luminaires made to your specification</li><li>Wired and wireless lighting controls</li><li>Scheme design, CAD and commissioning</li></ul>
+    <a class="btn" href="#">All About ALD</a>
+  </div>
+  <img src="https://www.aldlighting.com/wp-content/uploads/2026/04/1327_seven-springs-01-1024x768.jpg" alt="Seven Springs project" loading="lazy">
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Services &amp; solutions</h2>
+  <p class="lead">From concept to completion, we combine technical expertise with a personal, hands-on approach, on time and on budget.</p>
+  <div class="sgrid"><div class="sc"><h3>Bespoke Product Design</h3><p>We design and manufacture custom luminaires tailored to your exact specifications, from a single bespoke fitting to a full custom product range.</p></div><div class="sc"><h3>Smart Lighting Controls</h3><p>We supply and commission wired and wireless lighting control systems from leading manufacturers including Casambi, Helvar and Tridonic.</p></div><div class="sc"><h3>Lighting Scheme Design</h3><p>Lighting schemes designed to your requirements, with lighting calculation plots, AutoCAD layout drawings and technical support.</p></div><div class="sc"><h3>Commissioning &amp; Tech</h3><p>We visit sites, oversee commissioning, check compliance and provide ongoing technical support so everything performs as specified.</p></div></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><div><h2>Real projects, real results</h2><p class="lead">Commercial lighting projects we have delivered for clients across the UK.</p></div><a href="#">View Projects</a></div>
+  <div class="jgrid"><div class="jc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/04/2178_photo-30-11-2019-16-14-54.jpg" alt="Maldon Primary School" loading="lazy"><div><h3>Maldon Primary School</h3><small>London</small></div></div><div class="jc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/04/2184_gw-02-1024x768.jpg" alt="Glynde Ward, Eastbourne District General Hospital" loading="lazy"><div><h3>Glynde Ward, Eastbourne District General Hospital</h3><small>Eastbourne</small></div></div><div class="jc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/04/1327_seven-springs-01-1024x768.jpg" alt="Seven Springs Rehabilitation Centre" loading="lazy"><div><h3>Seven Springs Rehabilitation Centre</h3><small>Tunbridge Wells</small></div></div><div class="jc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/2562_whatsapp-image-2025-10-16-at-16.03.03_645e670d-1024x768.jpg" alt="Moor House, 120 London Wall" loading="lazy"><div><h3>Moor House, 120 London Wall</h3><small>London</small></div></div><div class="jc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/04/2185_nyetimber-1.jpg" alt="Nyetimber Vineyard" loading="lazy"><div><h3>Nyetimber Vineyard</h3><small>Pulborough</small></div></div><div class="jc"><img src="https://www.aldlighting.com/wp-content/uploads/2026/04/2282_pic-1.jpg" alt="Yarls Wood Sports Hall" loading="lazy"><div><h3>Yarls Wood Sports Hall</h3><small>Bedford</small></div></div></div>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2>Get in touch</h2>
+  <p>To find out more about our commercial lighting products or for help with a new bespoke lighting project, contact us today.</p>
+  <a class="btn" href="#">Contact Us</a>
+</div></section>
+
+<footer class="foot"><div class="wrap">
+  <div><img src="https://www.aldlighting.com/wp-content/uploads/2026/03/logo-1.png" alt="ALD Lighting"><p>From concept to completion. Bespoke commercial LED lighting designed and manufactured in the UK. Serving clients across London, the South East and beyond.</p></div>
+  <div><h4>Products</h4><ul><li>Controls &amp; Smart Systems</li><li>Downlighters</li><li>Emergency Lighting</li><li>Exterior &amp; Urban</li><li>Recessed</li></ul></div>
+  <div><h4>Company</h4><ul><li>About Us</li><li>Our Projects</li><li>Case Studies</li><li>Products Catalogue</li><li>Vacancies</li></ul></div>
+  <div><h4>Contact Us</h4><p>+44 (0) 1323 729337</p><p>sales@aldlightingsolutions.co.uk</p><p>Unit 10 North Crescent Industrial Estate, Diplocks Way, Hailsham, BN27 3JF</p><p>8am–5pm Mon–Thu, 8am–3.30pm Fri</p></div>
+</div><div class="wrap"><div class="copy" style="grid-column:1/-1">© 2026 ALD Lighting. All rights reserved. · POC homepage mock for chatbot demo</div></div></footer>
+
+<!-- <div class="poc"><b>POC preview</b><br>Click the chat icon (bottom-right). Replies are scripted from real ALD website content; the live version will use AI.</div> -->
+
+<div id="cb"></div>
+
+<script>
+(function(){
+'use strict';
+var SITE='https://www.aldlighting.com';
+var U=SITE+'/wp-content/uploads/';
+var CONTACT={url:SITE+'/contact',phone:'+44 (0) 1323 729337',email:'sales@aldlightingsolutions.co.uk'};
+
+/* ---------- real site data (from aldlighting.com) ---------- */
+var CATS={
+ 'anti-vandal':{n:'Anti Vandal',u:'/product-category/anti-vandal/',d:'robust, tamper-resistant luminaires (the Trend range is fully welded sheet metal with anti-tamper fixings)'},
+ 'downlighters':{n:'Downlighters',u:'/product-category/downlighters/',d:'low-glare architectural and commercial LED downlights, including the Capri and CECO ranges'},
+ 'emergency':{n:'Emergency',u:'/product-category/emergency/',d:'emergency lighting, exit signs and the LiteMesh monitoring system'},
+ 'exterior':{n:'Exterior',u:'/product-category/exterior-lighting/',d:'bollards, bulkheads, floodlights, post-top and column-mounted luminaires'},
+ 'columns':{n:'Lighting Columns & Accessories',u:'/product-category/lighting-columns-accessories/',d:'galvanised columns, spigot adaptors and mounting accessories'},
+ 'recessed':{n:'Recessed',u:'/product-category/recessed/',d:'recessed LED panels and drum luminaires, including IP65 options'},
+ 'controls':{n:'Smart Controls',u:'/product-category/smart-controls/',d:'wired and wireless lighting controls, including Casambi-enabled units'},
+ 'surface':{n:'Surface and Wall',u:'/product-category/surface-wall/',d:'surface and wall-mounted luminaires and flexible LED strip'},
+ 'suspended':{n:'Suspended',u:'/product-category/suspended/',d:'pendant and linear suspended luminaires, plus high bay'},
+ 'track':{n:'Track Mounted',u:'/product-category/track-mounted/',d:'3-phase track and adjustable track spotlights'}
+};
+function P(n,c,path,img,d){return{n:n,c:c,u:'/products/'+path+'/',i:U+img,d:d||''}}
+var PRODUCTS=[
+ P('CBU – EWSSD / EWSDB','controls','smart-controls/cbu-ewssd-ewsdb','2026/03/2251_thumb_csm_easyfit_wall_switches_top_rgb_72dpi_fb700e9699_bc79935476-400x0-c-default-300x300.jpg'),
+ P('CBU – CESR','controls','smart-controls/cbu-cesr','2026/03/CBU-CESR-1-300x300.jpg','Surface-mounted Casambi wireless luminaire with daylight and motion sensor.'),
+ P('CBU – CEFL','controls','smart-controls/cbu-cefl','2026/03/CBU-CEFL-1-300x300.jpg','Casambi wireless luminaire with daylight and motion sensor.'),
+ P('CBU – Xpress','controls','smart-controls/cbu-xpress','2026/03/1485_xpress-300x300.png'),
+ P('CBU – PWM4','controls','smart-controls/cbu-pwm4','2026/03/1492_cbu-pwm4-283x300.png'),
+ P('Amex','surface','surface-wall/amex','2026/03/2557_amex_full_length-300x300.png'),
+ P('Defoe','surface','surface-wall/defoe','2026/03/Defoe-300x300.jpg','Surface or suspended LED light suited to classrooms, offices, hospitals or workshops.'),
+ P('Stamford UGR','surface','surface-wall/stamford-ugr','2026/03/Stamford-UGR-300x300.jpg','Surface or suspended LED light with a steel base, powder-coated body and micro-prism UGR optic.'),
+ P('SBL-Flexi','surface','surface-wall/sbl-flexi','2026/03/sbl-flexi-300x300.jpg','Continuous COB flexible LED strip on a 24V flexible PCB.'),
+ P('Aura-flex','surface','surface-wall/aura-flex','2026/03/auraflex-300x300.jpg'),
+ P('Trend W','anti-vandal','anti-vandal/trend-w','2026/03/Trend-W-300x300.jpg','Wall-mounted anti-vandal luminaire with fabricated sheet metal housing and fully welded construction.'),
+ P('Trend S','anti-vandal','anti-vandal/trend-s','2026/03/Trend-S-300x300.jpg','Surface-mounted anti-vandal luminaire with fully welded construction and anti-tamper fixings.'),
+ P('Trend R','anti-vandal','anti-vandal/trend-r','2026/03/Trend-R-300x300.jpg','Recessed anti-vandal luminaire with fully welded construction and anti-tamper fixings.'),
+ P('Trend A','anti-vandal','anti-vandal/trend-a','2026/03/Trend-A-300x300.jpg','Corner-mounted anti-vandal luminaire with fully welded construction and anti-tamper fixings.'),
+ P('Dartford','recessed','recessed/dartford','2026/03/dartford-300x300.jpg','Recessed architectural circular drum LED luminaire with a flush opal diffuser.'),
+ P('Delta Pro','recessed','recessed/delta-pro','2026/03/Delta-pro-300x300.jpg','Recessed backlit LED panel with a die-cast aluminium bezel.'),
+ P('Delta IP','recessed','recessed/delta-ip','2026/03/Delta-IP-300x300.jpg','Square recessed backlit IP65 LED panel with a die-cast aluminium bezel.'),
+ P('CliniLED IP65','recessed','recessed/cliniled-ip65','2026/03/cliniled-300x300.jpg','IP65 recessed sealed LED panel with a flush opal diffuser for cleanroom and healthcare environments.'),
+ P('Delta ADV','recessed','recessed/delta-adv','2026/03/Delta-ADV-300x300.jpg','Recessed side-lit LED panel with a die-cast aluminium bezel.'),
+ P('Erith 2','recessed','recessed/erith-2','2026/04/2315_erith-2-300x300.jpg'),
+ P('Nordic Track','track','track-mounted/nordic-track','2026/05/nordic-track-white-300x300.jpg','3-phase LED track lighting rail.'),
+ P('Avon','track','track-mounted/avon','2026/05/avon-300x300.jpg','Commercial adjustable LED track spotlight with an integrated 3-phase track adapter.'),
+ P('Kennett','track','track-mounted/kennett','2026/03/1539_kennett_track-300x300.png'),
+ P('LiteMesh','emergency','emergency/litemesh','2026/05/litemesh-local-tablet-300x300.jpg','Emergency lighting system shown with a wall panel displaying fitting and exit sign locations.'),
+ P('Stelios','emergency','emergency/stelios','2026/04/2375_stelios-300x300.jpg'),
+ P('Spyro','emergency','emergency/spyro','2026/04/2368_spyro-300x300.jpg'),
+ P('Hermes','emergency','emergency/hermes','2026/04/2364_hermes-300x300.jpg'),
+ P('Cliffe','emergency','emergency/cliffe','2026/04/1428_cliffe-300x300.jpg'),
+ P('Trinity','suspended','suspended/trinity','2026/05/trinity-300x300.jpg','Suspended circular halo LED pendant on wire suspension cables.'),
+ P('Skyler Pro','suspended','suspended/skyler-pro','2026/05/skyler-300x300.jpg','Industrial UFO LED high bay luminaire with die-cast aluminium heatsink.'),
+ P('Ribble S','suspended','suspended/ribble-s','2026/05/ribble-s-300x300.jpg','Suspended circular architectural LED luminaire with a flat opal diffuser.'),
+ P('Ouse','suspended','suspended/ouse','2026/05/ouse-300x300.jpg','Suspended square linear LED pendant with an internal opal diffuser.'),
+ P('LEDLine 60 DI','suspended','suspended/ledline-60-di','2026/05/ledline-300x300.jpg','Suspended architectural linear LED luminaire with a continuous opal diffuser.'),
+ P('Hexx','suspended','suspended/hexx','2026/04/Hexx-300x300.jpg','Hexagon-shaped stand-alone suspended light fixture.'),
+ P('Selwyn','downlighters','downlighters/selwyn','2026/05/Selwyn-9w-300x300.jpg'),
+ P('Calibre','downlighters','downlighters/calibre','2026/06/Calibre-FRD-complete-white-bezel-300x300.jpg','Downlighter with a standard white bezel.'),
+ P('CECO','downlighters','downlighters/ceco','2026/05/CECO-small-medium-large-300x300.jpg','Commercial LED downlights with a die-cast bezel, available in three diameters.'),
+ P('Capri C165','downlighters','downlighters/capri-c165','2026/05/Capri-165-300x300.jpg','Capri 165 downlight, part of the low-glare Capri family.'),
+ P('Capri C150','downlighters','downlighters/capri-c150','2026/05/Capri-150-group-300x300.jpg','Low-glare architectural downlight in white, black and grey.'),
+ P('Capri C85S','downlighters','downlighters/capri-c85s','2026/05/Capri-85S-unit-300x300.jpg','Low-glare architectural LED downlight with a die-cast bezel and dark light baffle.'),
+ P('Capri C85','downlighters','downlighters/capri-c85','2026/05/Capri-85-unit-300x300.jpg','Architectural low-glare LED downlight.'),
+ P('Capri C70','downlighters','downlighters/capri-c70','2026/05/Capri-70-black.jpg-300x300.jpg','Low-glare downlight shown with a black bezel.'),
+ P('Mako','exterior','exterior/mako','2026/05/mako-300x300.jpg','Wall-mounted architectural LED floodlight with a flat bottom lens diffuser.'),
+ P('Lexden','exterior','exterior/lexden','2026/05/lexden-01-300x300.jpg','Contemporary post-top LED luminaire with a die-cast aluminium housing and glass diffuser.'),
+ P('Harrow','exterior','exterior/harrow','2026/05/Harrow-300x300.jpg','Bollard lights in two heights, flange or root mounting, extruded aluminium body.'),
+ P('Eton','exterior','exterior/eton','2026/05/Eton-300x300.jpg','Surface-mounted oval bulkhead luminaire with eyelid.'),
+ P('Thurrock','exterior','exterior/thurrock','2026/05/thurrock-300x300.jpg','Column-mounted exterior LED street light lantern with a multi-lens optical array.'),
+ P('Brentwood','exterior','exterior/brentwood','2026/05/Brentwood-large-300x300.jpg','High-performance die-cast aluminium luminaire for urban and amenity applications.'),
+ P('Barnstable','exterior','exterior/barnstable-2','2026/05/Barnstaple-30-300x300.jpg','Square bollard light with a flange for installation.'),
+ P('Winchester','exterior','exterior/winchester','2026/05/winchester-dome-300x300.jpg','Dome-top exterior LED bollard with a clear chamber and internal cone reflector.'),
+ P('CSA','columns','lighting-columns-accessories/csa','2026/04/CSA-300x300.jpg','Hot-dipped galvanised column spigot adaptor.'),
+ P('5-GLV-76','columns','lighting-columns-accessories/5m-glv','2026/04/2189_5m-300x300.jpg'),
+ P('6-GLV-76','columns','lighting-columns-accessories/6m-glv','2026/04/2191_6m-300x300.jpg')
+];
+var SERVICES=[
+ ['Bespoke Product Design & Manufacture','/services/bespoke-product-design','custom luminaires made to your exact specification, from a single fitting to a full custom range'],
+ ['Lighting Scheme Design','/services/','schemes designed to your requirements, with lighting calculation plots, AutoCAD layout drawings and technical support'],
+ ['Lighting Controls & Commissioning','/services/','supply and commissioning of wired and wireless control systems from manufacturers including Casambi, Helvar and Tridonic'],
+ ['Re-Engineering, Refurbishment & Emergency Conversions','/services/','upgrading existing installations and converting emergency lighting'],
+ ['CAD Design, Energy Assessments & Technical Support','/services/','drawings, energy assessments and ongoing technical help, including site visits and compliance checks']
+];
+
+/* ---------- helpers ---------- */
+var $=function(s,r){return(r||document).querySelector(s)};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').split(/\n{2,}/).map(function(p){return'<p>'+p.replace(/\n/g,'<br>')+'</p>'}).join('')}
+function link(label,path){return'<a href="'+SITE+path+'" target="_blank" rel="noopener">'+label+'</a>'}
+function pick(cat,names){return PRODUCTS.filter(function(p){return(!cat||p.c===cat)&&(!names||names.indexOf(p.n)>-1)})}
+function byNames(names){return names.map(function(n){return PRODUCTS.filter(function(p){return p.n===n})[0]}).filter(Boolean)}
+
+/* ---------- scripted "brain" (stands in for the AI in this POC) ---------- */
+var ctx={pending:null,last:null};
+var WELCOME="Hello! Welcome to ALD Lighting Solutions. 👋\n\nI'm your ALD Lighting assistant. I can help you explore our lighting products, find the right product category, learn about our services or answer questions about your lighting project.\n\nHow can I help you today?";
+var SUGGEST=[
+ ['Explore Lighting Products','I would like to explore your lighting products'],
+ ['Browse Product Categories','What product categories do you offer?'],
+ ['Find the Right Lighting for My Project','Help me find the right lighting for my project'],
+ ['Tell Me About Your Services','Tell me about your services'],
+ ['Bespoke Lighting Solutions','Tell me about bespoke lighting solutions'],
+ ['Contact the ALD Lighting Team','How can I contact the ALD Lighting team?']
+];
+function has(t,words){return words.some(function(w){return t.indexOf(w)>-1})}
+function R(text,o){o=o||{};o.text=text;return o}
+function catChips(){return Object.keys(CATS).slice(0,6).map(function(k){return CATS[k].n})}
+function catOverview(){
+ return R("We have ten product categories:\n\n"+Object.keys(CATS).map(function(k){return'• '+link(CATS[k].n,CATS[k].u)}).join('\n')+"\n\nWhich one would you like to explore, or tell me about your project and I'll point you to the right one.",{chips:['Downlighters','Recessed','Exterior','Emergency','Smart Controls'],html:true});
+}
+function catAnswer(k){
+ var c=CATS[k];ctx.last=k;
+ var ps=pick(k).slice(0,3);
+ return R("**"+c.n+"** covers "+c.d+". You can browse the full range here: "+link('View all '+c.n,c.u)+".\n\nA few from this range:",{html:true,cards:ps,chips:['Help me choose','Contact the team']});
+}
+function contactAnswer(pre){
+ return R((pre||"Of course! Our team would be happy to discuss your requirement.")+"\n\nYou can reach them here (8am–5pm Mon–Thu, 8am–3.30pm Fri):",{contact:true});
+}
+var SCEN=[
+ {k:['school','classroom','college','education','university','nursery'],q:"Certainly! We can help with commercial lighting for educational environments. Are you looking for classroom lighting, corridor lighting, exterior lighting or a complete lighting scheme?",chips:['Classroom lighting','Corridor lighting','Exterior lighting','Complete lighting scheme'],id:'school'},
+ {k:['car park','carpark','parking','street','road','estate','path','walkway'],q:"Of course! For an outdoor car park, exterior lighting would be a good place to start. Are you looking for lighting columns, wall-mounted fittings or another type of outdoor lighting?",chips:['Lighting columns','Wall-mounted fittings','Bollards','Something else'],id:'carpark'},
+ {k:['office','workplace','meeting room'],q:"Happy to help with office lighting. Are you thinking of recessed panels, suspended/pendant lighting, or surface-mounted fittings?",chips:['Recessed','Suspended','Surface-mounted','Not sure'],id:'office'},
+ {k:['hospital','clinic','healthcare','care home','clean room','cleanroom','surgery'],q:"For healthcare environments we have sealed, IP65-rated options in our recessed range. Are you lighting wards and corridors, treatment rooms, or a cleanroom-type space?",chips:['Wards & corridors','Treatment rooms','Cleanroom'],id:'health'},
+ {k:['warehouse','factory','industrial','workshop','high bay','highbay'],q:"For industrial spaces, we'd look at our suspended range, which includes a high bay luminaire. What is the space used for, and roughly how high is the ceiling?",chips:['Warehouse','Workshop','Not sure of height'],id:'industrial'},
+ {k:['retail','shop','gallery','museum','display','showroom'],q:"For retail and display spaces, track-mounted lighting is a popular route. Are you after accent lighting on products, general ambient lighting, or both?",chips:['Accent lighting','General lighting','Both'],id:'retail'},
+ {k:['prison','detention','vandal','tamper','secure unit','custody'],q:"For areas where fittings are at risk of damage, our Anti Vandal range is built for that. Do you need wall, surface, recessed or corner-mounted fittings?",chips:['Wall-mounted','Surface-mounted','Recessed','Corner-mounted'],id:'vandal'}
+];
+function followUp(id,t){
+ if(id==='school'){
+  if(has(t,['classroom']))return R("For classrooms, **Defoe** is described on our site as suitable for classrooms, offices, hospitals and workshops, and **Stamford UGR** is a micro-prism UGR option. Recessed panels like **Delta Pro** are another route.\n\nShall I connect you with the team to confirm the best choice for your spaces?",{cards:byNames(['Defoe','Stamford UGR','Delta Pro']),chips:['Contact the team','See Recessed range']});
+  if(has(t,['corridor']))return R("For corridors, our "+'Recessed'+" and "+'Downlighters'+" ranges are good places to start, and you may also need "+'Emergency'+" lighting. Would you like to see one of those?",{chips:['Recessed','Downlighters','Emergency']});
+  if(has(t,['exterior','outside','playground']))return catAnswer('exterior');
+  if(has(t,['complete','scheme','whole','full']))return R("For a whole-building approach, our **Lighting Scheme Design** service includes lighting calculation plots, AutoCAD layout drawings and technical support. We've worked on school projects such as "+link('Maldon Primary School','/projects/maldon-primary-school-london/')+" and "+link('Little Horstead School','/projects/little-horstead-school-east-sussex/')+".\n\nWould you like the team to look at your project?",{html:true,chips:['Contact the team','Tell me about the service']});
+ }
+ if(id==='carpark'){
+  if(has(t,['column','pole']))return R("Great choice for open car parks. **Thurrock** is a column-mounted exterior street light lantern, and our Lighting Columns & Accessories range includes galvanised columns and spigot adaptors.",{cards:byNames(['Thurrock','6-GLV-76','CSA']),chips:['Wall-mounted fittings','Contact the team']});
+  if(has(t,['wall','bulkhead','flood']))return R("For wall-mounted exterior lighting, take a look at **Mako** (architectural floodlight) and **Eton** (oval bulkhead).",{cards:byNames(['Mako','Eton','Brentwood']),chips:['Lighting columns','Contact the team']});
+  if(has(t,['bollard','path']))return R("Our exterior range includes several bollards:",{cards:byNames(['Harrow','Barnstable','Winchester']),chips:['Lighting columns','Contact the team']});
+  return R("No problem. Is it an open area, a covered car park, or a building entrance? That will help me point you to the right range.",{chips:['Open area','Covered car park','Building entrance']});
+ }
+ if(id==='office'){
+  if(has(t,['recess','panel']))return R("Recessed LED panels suit most office ceilings. Here are some from our range:",{cards:byNames(['Delta Pro','Delta ADV','Dartford']),chips:['Suspended','Contact the team']});
+  if(has(t,['suspend','pendant']))return R("Suspended options from our range:",{cards:byNames(['LEDLine 60 DI','Ribble S','Ouse']),chips:['Recessed','Contact the team']});
+  if(has(t,['surface']))return R("Surface-mounted options (Defoe can also be suspended):",{cards:byNames(['Defoe','Stamford UGR']),chips:['Recessed','Contact the team']});
+  return R("No worries. Do you have a suspended ceiling grid, or an exposed/plasterboard ceiling? That usually decides between recessed and surface or suspended fittings.",{chips:['Ceiling grid','Exposed ceiling']});
+ }
+ if(id==='health'){return R("For clinical areas, **CliniLED IP65** is a sealed recessed LED panel described for cleanroom and healthcare environments, and **Delta IP** is another IP65 recessed option. Specific compliance requirements should be confirmed with our team.",{cards:byNames(['CliniLED IP65','Delta IP']),chips:['Contact the team','Emergency lighting']});}
+ if(id==='industrial'){return R("**Skyler Pro** is an industrial UFO-style LED high bay luminaire in our Suspended range. For the right fitting, we'd need to confirm details such as mounting height and light levels with the team.",{cards:byNames(['Skyler Pro','Defoe']),chips:['Contact the team']});}
+ if(id==='retail'){return R("Our Track Mounted range includes 3-phase track and adjustable spotlights:",{cards:byNames(['Nordic Track','Avon','Kennett']),chips:['Smart controls','Contact the team']});}
+ if(id==='vandal'){var m=has(t,['wall'])?'Trend W':has(t,['recess'])?'Trend R':has(t,['corner'])?'Trend A':'Trend S';return R("**"+m+"** fits that need. The whole Trend range has fully welded construction and anti-tamper fixings.",{cards:byNames([m,'Trend W','Trend S'].filter(function(v,i,a){return a.indexOf(v)===i}).slice(0,3)),chips:['Contact the team']});}
+ return null;
+}
+function brain(raw){
+ var t=raw.toLowerCase().trim();
+ // 1. answer to a pending follow-up
+ if(ctx.pending){var f=followUp(ctx.pending,t);if(f){return f;}}
+ // 2. contact
+ if(has(t,['contact','phone','call you','email','speak to','talk to','get in touch','quote','human','team']))return contactAnswer();
+ // 3. greetings / thanks
+ if(/^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(t))return R("Hi there! What kind of lighting project can I help with today?",{chips:['Explore products','Help me choose','Tell me about services']});
+ if(has(t,['thank']))return R("You're welcome! Anything else I can help with?",{chips:['Browse categories','Contact the team']});
+ // 4. specific product (longest name first)
+ var named=PRODUCTS.slice().sort(function(a,b){return b.n.length-a.n.length}).filter(function(p){var n=p.n.toLowerCase().replace(/[–-]/g,' ').replace(/\s+/g,' ');return t.replace(/[–-]/g,' ').replace(/\s+/g,' ').indexOf(n)>-1})[0];
+ if(named){ctx.last=named.n;return R("**"+named.n+"** is in our "+CATS[Object.keys(CATS).filter(function(k){return k===named.c||CATS[k].n.toLowerCase()===named.c})[0]||named.c].n+" range. "+(named.d?named.d+" ":"")+"For full specifications and downloads, see the product page. Exact technical details should be confirmed with our team.",{cards:[named],chips:['Similar products','Contact the team']});}
+ // 5. comparison question
+ if(has(t,['difference','recessed vs','surface vs','versus'])&&has(t,['recess','surface']))return R("In general: **recessed** fittings sit inside the ceiling so the face is flush with it, which suits clean, uncluttered ceilings with enough void depth. **Surface-mounted** fittings fix to the ceiling or wall face, so they're easier to install where there's no void or the ceiling is solid.\n\nWant to see examples of each?",{chips:['Recessed','Surface and Wall']});
+ // 6. emergency
+ if(has(t,['emergency','exit sign','escape']))return catAnswer('emergency');
+ // 7. scenarios
+ for(var i=0;i<SCEN.length;i++){if(has(t,SCEN[i].k)){ctx.pending=SCEN[i].id;return R(SCEN[i].q,{chips:SCEN[i].chips});}}
+ // 8. categories
+ var catKeys={'anti-vandal':['anti vandal','anti-vandal'],'downlighters':['downlight'],'columns':['column','lighting column'],'recessed':['recessed','panel'],'controls':['control','smart','casambi','dimming','sensor','wireless'],'surface':['surface','wall'],'suspended':['suspend','pendant','linear'],'track':['track','spotlight'],'exterior':['exterior','outdoor','outside','bollard','floodlight','external']};
+ for(var k in catKeys){if(has(t,catKeys[k]))return catAnswer(k);}
+ // 9. services
+ if(has(t,['bespoke','custom','special','made to order','design and manufacture']))return R("We design and manufacture **bespoke luminaires** to your exact specification, from a single custom fitting to a full custom product range. Read more here: "+link('Bespoke Product Design','/services/bespoke-product-design')+".\n\nDo you have a drawing or a rough idea of what you need?",{html:true,chips:['Contact the team','Other services']});
+ if(has(t,['service','scheme','cad','commission','energy','refurb','re-engineer','conversion','support'])||t==='other services')return R("Here's what we offer:\n\n"+SERVICES.map(function(s){return'• **'+s[0]+'**: '+s[2]}).join('\n')+"\n\nMore detail on our "+link('Services page','/services/')+".",{html:true,chips:['Bespoke Lighting Solutions','Contact the team']});
+ // 10. generic browse / project help
+ if(has(t,['categor','browse','range','all products']))return catOverview();
+ if(has(t,['explore','product','recommend','looking for','lighting for','help me choose','choose','project','find the right','similar','not sure','something else']))return R("Happy to help! Tell me what you're lighting, for example a school, office, car park or hospital, or pick a category:",{chips:['School','Office','Car park','Hospital','Browse categories']});
+ if(has(t,['about','who are you','company','experience','years']))return R("ALD Lighting Solutions design and manufacture commercial and architectural LED lighting, controls and emergency lighting in the UK, with over 38 years of experience, serving clients across London, the South East and beyond. More on our "+link('About page','/about-us/')+".",{html:true,chips:['Our projects','Contact the team']});
+ if(has(t,['project','case stud']))return R("You can see recent work, including schools, hospitals and shopping centres, on our "+link('Projects page','/projects/')+".",{html:true,chips:['Contact the team']});
+ if(has(t,['price','cost','how much','stock','availability','lead time','warranty','guarantee','delivery']))return contactAnswer("I don't have pricing, availability, lead time or warranty information, so those need to be confirmed with the ALD Lighting team.");
+ // 11. unknown: honest fallback
+ return R("I'm not sure I have that information, and I don't want to guess. Could you tell me a bit more about what you're lighting? Or I can point you to the team to confirm.",{chips:['Browse categories','Contact the team']});
+}
+
+/* ---------- UI ---------- */
+var root=$('#cb');
+var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zm-2 18h4v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1z"/></svg>';
+root.innerHTML='<button class="fab" aria-label="Open ALD Lighting chat assistant" aria-expanded="false">'+ICON+'<i></i></button><div class="hint" id="hint">Need help choosing lighting? 💡</div>'+
+'<section class="win" role="dialog" aria-label="ALD Lighting chat assistant"><header class="head"><img src="'+U+'2026/03/logo-1.png" alt="ALD Lighting"><div class="ttl"><b>ALD Lighting Assistant</b><span>AI assistant · here to help</span></div>'+
+'<button type="button" class="min" aria-label="Minimise chat"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button type="button" class="x" aria-label="Close and reset chat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>'+
+'<div class="body" role="log" aria-live="polite"></div><form class="form"><input type="text" maxlength="300" placeholder="Ask about products or your project…" aria-label="Your message" autocomplete="off"><button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>'+
+'<div class="note">AI assistant – please confirm specifications with the ALD team.</div></section>';
+var fab=$('.fab'),body=$('.body'),form=$('.form'),input=$('input',form),send=$('.send'),busy=false;
+function scroll(){body.scrollTop=body.scrollHeight}
+function bot(t,html){var m=el('div','m bot',html?t.split(/\n{2,}/).map(function(p){return'<p>'+p.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')+'</p>'}).join(''):fmt(t));body.appendChild(m);scroll()}
+function usr(t){body.appendChild(el('div','m usr',esc(t)));scroll()}
+function clearChips(){body.querySelectorAll('.chips').forEach(function(n){n.remove()})}
+function chips(list){if(!list||!list.length)return;clearChips();var w=el('div','chips');list.forEach(function(s){var lab=Array.isArray(s)?s[0]:s,pr=Array.isArray(s)?s[1]:s;var b=el('button','chip');b.type='button';b.textContent=lab;b.onclick=function(){ask(pr)};w.appendChild(b)});body.appendChild(w);scroll()}
+function cards(list){if(!list||!list.length)return;var w=el('div','cards');list.forEach(function(p){var a=el('a','card');a.href=SITE+p.u;a.target='_blank';a.rel='noopener';a.innerHTML='<img src="'+esc(p.i)+'" alt="'+esc(p.n)+'" loading="lazy"><div><b>'+esc(p.n)+'</b><small>'+esc(CATS[p.c]?CATS[p.c].n:p.c)+'</small><em>View Product</em></div>';w.appendChild(a)});body.appendChild(w);scroll()}
+function contact(){var w=el('div','contact');w.innerHTML='<a href="'+CONTACT.url+'" target="_blank" rel="noopener">Contact Us</a><a class="alt" href="tel:+441323729337">'+CONTACT.phone+'</a><a class="alt" href="mailto:'+CONTACT.email+'">Email us</a>';body.appendChild(w);scroll()}
+function welcome(){body.innerHTML='';ctx={pending:null,last:null};bot(WELCOME);chips(SUGGEST)}
+function open(){root.classList.add('open');fab.setAttribute('aria-expanded','true');if(!body.children.length)welcome();setTimeout(function(){input.focus()},50)}
+function minimise(){root.classList.remove('open');fab.setAttribute('aria-expanded','false');fab.focus()}
+function reset(){body.innerHTML='';ctx={pending:null,last:null};root.classList.remove('open');fab.focus()}
+
+function ask(text){
+ text=(text||'').trim();if(!text||busy)return;
+ busy=true;send.disabled=true;clearChips();usr(text);
+ var ty=el('div','m bot typing','<i></i><i></i><i></i>');body.appendChild(ty);scroll();
+ var res=brain(text);
+ if(ctx.pending&&!res.chips&&!res.cards&&res.text.indexOf('?')<0)ctx.pending=null;
+ if(res.cards||res.contact||/Contact the team/.test((res.chips||[]).join()))ctx.pending=null;
+ setTimeout(function(){
+  ty.remove();bot(res.text,res.html);cards(res.cards);if(res.contact)contact();chips(res.chips);
+  busy=false;send.disabled=false;input.focus();
+ },650+Math.min(res.text.length*4,700));
+}
+fab.onclick=open;$('.min').onclick=minimise;$('.x').onclick=reset;
+form.onsubmit=function(e){e.preventDefault();var v=input.value;input.value='';ask(v)};
+root.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classList.contains('open'))minimise()});
+setTimeout(function(){var h=$('#hint');if(h&&!root.classList.contains('open'))h.style.display='none'},9000);
+})();
+</script>
+</body>
+</html>
 
